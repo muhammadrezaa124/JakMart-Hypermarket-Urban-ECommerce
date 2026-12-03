@@ -1,11 +1,11 @@
 :root {
     color-scheme: light;
-    --brand-ink: #152923;
-    --brand-primary: #087f5b;
-    --brand-accent: #c9f06a;
-    --page-background: #f4f7f5;
-    --surface-border: #e4ebe7;
-    --soft-shadow: 0 12px 32px rgb(21 41 35 / 7%);
+    --brand-ink: #171717;
+    --brand-primary: #f36f21;
+    --brand-accent: #ff8a3d;
+    --page-background: #f7f7f7;
+    --surface-border: #e7e7e7;
+    --soft-shadow: 0 12px 32px rgb(23 23 23 / 7%);
 }
 
 [x-cloak] {
@@ -18,7 +18,7 @@ html {
 
 body {
     background: var(--page-background);
-    color: #3d5149;
+    color: #333333;
     font-family: Inter, ui-sans-serif, system-ui, sans-serif;
 }
 
@@ -27,19 +27,19 @@ body {
     align-items: center;
     justify-content: center;
     background:
-        radial-gradient(ellipse at 12% 10%, rgb(201 240 106 / 24%), transparent 30rem),
-        linear-gradient(145deg, #f4f7f5, #eaf1ed);
+        radial-gradient(ellipse at 12% 10%, rgb(243 111 33 / 12%), transparent 30rem),
+        linear-gradient(145deg, #ffffff, #f7f7f7);
 }
 
 .login-card {
-    border: 1px solid rgb(21 41 35 / 7%);
-    box-shadow: 0 24px 70px rgb(21 41 35 / 12%);
+    border: 1px solid rgb(23 23 23 / 7%);
+    box-shadow: 0 24px 70px rgb(23 23 23 / 12%);
 }
 
 .login-intro {
     background:
-        radial-gradient(circle at 85% 20%, rgb(201 240 106 / 18%), transparent 13rem),
-        linear-gradient(145deg, #152923, #087f5b);
+        radial-gradient(circle at 85% 20%, rgb(255 138 61 / 20%), transparent 13rem),
+        linear-gradient(145deg, #171717, #f36f21);
 }
 
 button,
@@ -56,7 +56,7 @@ button:focus-visible,
 a:focus-visible,
 input:focus-visible,
 select:focus-visible {
-    outline: 3px solid rgb(8 127 91 / 28%);
+    outline: 3px solid rgb(243 111 33 / 32%);
     outline-offset: 2px;
 }
 
@@ -93,28 +93,32 @@ select:focus-visible {
 }
 
 .text-jak-charcoal {
-    color: #3d5149 !important;
+    color: #333333 !important;
 }
 
 .jakmart-logo-link {
     display: inline-flex;
-    align-items: flex-end;
+    align-items: center;
     text-decoration: none;
     cursor: pointer;
 }
 
 .jakmart-logo {
     display: block;
-    width: 7.5rem;
+    width: 9rem !important;
+    max-width: 100%;
+    max-height: 3rem;
     height: auto;
+    object-fit: contain;
 }
 
 .login-intro .jakmart-logo {
-    width: min(100%, 18rem);
+    width: min(100%, 14rem) !important;
+    max-height: 4.5rem;
 }
 
 header {
-    box-shadow: 0 4px 18px rgb(21 41 35 / 4%);
+    box-shadow: 0 4px 18px rgb(23 23 23 / 4%);
 }
 
 header .max-w-7xl {
@@ -147,7 +151,7 @@ main .rounded-xl {
 }
 
 main .bg-white {
-    box-shadow: 0 2px 12px rgb(21 41 35 / 3%);
+    box-shadow: 0 2px 12px rgb(23 23 23 / 3%);
 }
 
 main .bg-white:hover {
@@ -157,7 +161,7 @@ main .bg-white:hover {
 main button.bg-jak-blue:hover,
 main button.bg-jak-accent:hover {
     transform: translateY(-1px);
-    box-shadow: 0 8px 18px rgb(8 127 91 / 16%);
+    box-shadow: 0 8px 18px rgb(243 111 33 / 20%);
 }
 
 main .aspect-square img {
@@ -192,7 +196,7 @@ main .shadow-2xl {
 }
 
 .seller-admin-header {
-    --seller-accent: #087f5b;
+    --seller-accent: #f36f21;
 }
 
 .seller-admin-header .bg-jak-blue {
@@ -200,7 +204,7 @@ main .shadow-2xl {
 }
 
 .seller-admin-header .bg-amber-100 {
-    background-color: #eaf5f1 !important;
+    background-color: #fff0e6 !important;
 }
 
 .seller-admin-header .text-amber-800 {
@@ -212,11 +216,11 @@ main .shadow-2xl {
 }
 
 .seller-admin-header button.bg-amber-100:hover {
-    background-color: #dcefe8 !important;
+    background-color: #ffe2cf !important;
 }
 
 .seller-admin {
-    --seller-accent: #087f5b;
+    --seller-accent: #f36f21;
     --seller-ink: #263238;
     --seller-muted: #849097;
     --seller-border: #e7ebee;
@@ -313,7 +317,7 @@ main .shadow-2xl {
 
 .seller-admin-nav-item:hover,
 .seller-admin-nav-item.is-current {
-    background: #eaf5f1;
+    background: #fff0e6;
     color: var(--seller-accent);
 }
 
@@ -340,7 +344,7 @@ main .shadow-2xl {
 
 .seller-admin-help-icon {
     align-items: center;
-    background: #e7f3f0;
+    background: #fff0e6;
     border-radius: 50%;
     color: #137b64;
     display: flex;
@@ -564,8 +568,8 @@ main .shadow-2xl {
 
 .seller-admin-search:focus-within,
 .seller-admin-toolbar select:focus {
-    border-color: #70bca4;
-    outline: 2px solid rgb(8 127 91 / 10%);
+    border-color: #f36f21;
+    outline: 2px solid rgb(243 111 33 / 12%);
 }
 
 .seller-admin-selection {
@@ -717,8 +721,8 @@ main .shadow-2xl {
 }
 
 .seller-admin-status.status-active {
-    background: #eaf7f0;
-    color: #278256;
+    background: #fff0e6;
+    color: #c94f10;
 }
 
 .seller-admin-status.status-draft {
@@ -854,7 +858,7 @@ main .shadow-2xl {
 .seller-admin-editor {
     background: white;
     border-radius: 10px;
-    box-shadow: 0 20px 70px rgb(21 41 35 / 20%);
+    box-shadow: 0 20px 70px rgb(23 23 23 / 20%);
     max-height: 92vh;
     max-width: 650px;
     overflow-y: auto;
@@ -936,8 +940,8 @@ main .shadow-2xl {
 .seller-admin-field input:focus,
 .seller-admin-field select:focus,
 .seller-admin-field textarea:focus {
-    border-color: #70bca4;
-    outline: 2px solid rgb(8 127 91 / 10%);
+    border-color: #f36f21;
+    outline: 2px solid rgb(243 111 33 / 12%);
 }
 
 .seller-admin-upload {
@@ -1067,6 +1071,11 @@ main .shadow-2xl {
 }
 
 @media (max-width: 640px) {
+    .jakmart-logo {
+        width: 6rem !important;
+        max-height: 2.5rem;
+    }
+
     .login-shell {
         align-items: flex-start;
         padding-top: 1.25rem;
