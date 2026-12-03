@@ -20,7 +20,6 @@ function jakMartApp() {
             return {
                 activePage: 'home',
                 cartDrawerOpen: false,
-                adminModal: false,
                 paymentModal: false,
                 loginModal: false,
                 loginRole: 'customer',
@@ -36,6 +35,14 @@ function jakMartApp() {
                 cart: [],
                 filters: { search: '', category: 'All', wholesaleOnly: false },
                 adminForm: { id: null, name: '', retailPrice: 0, stock: 0, image: '', category: 'Sembako & Dapur', wholesale: false, wholesalePrice: 0, moq: 1, description: '' },
+                adminProductEditorOpen: false,
+                adminProductTab: 'all',
+                adminProductSearch: '',
+                adminCategoryFilter: 'All',
+                adminSortBy: 'modified',
+                adminPage: 1,
+                adminPageSize: 10,
+                selectedProductIds: [],
                 bankAccounts: {
                     bca: { name: 'BCA', number: '1234567890' },
                     bri: { name: 'BRI', number: '012301000123456' },
@@ -122,8 +129,7 @@ function jakMartApp() {
                         return;
                     }
 
-                    this.activePage = 'home';
-                    this.adminModal = isAdmin;
+                    this.activePage = isAdmin ? 'admin-products' : 'home';
                     this.loginModal = false;
                     this.loginForm = { username: '', password: '' };
                     this.showToast(isAdmin ? 'Login admin demo berhasil.' : 'Login user demo berhasil.');
@@ -131,7 +137,6 @@ function jakMartApp() {
 
                 logout() {
                     this.currentUser = null;
-                    this.adminModal = false;
                     this.loginModal = false;
                     this.loginRole = 'customer';
                     this.loginForm = { username: '', password: '' };
@@ -151,12 +156,16 @@ function jakMartApp() {
                 },
 
                 get filteredProducts() {
-                    return this.products.filter(p => {
+                    return this.storeProducts.filter(p => {
                         let matchSearch = p.name.toLowerCase().includes(this.filters.search.toLowerCase()) || p.category.toLowerCase().includes(this.filters.search.toLowerCase());
                         let matchCat = this.filters.category === 'All' || p.category === this.filters.category;
                         let matchWholesale = !this.filters.wholesaleOnly || p.wholesale;
                         return matchSearch && matchCat && matchWholesale;
                     });
+                },
+
+                get storeProducts() {
+                    return this.products.filter(product => this.getAdminProductStatus(product) === 'active');
                 },
 
                 get cartSubtotal() {
@@ -167,12 +176,58 @@ function jakMartApp() {
                     return this.cart.reduce((sum, item) => sum + item.qty, 0);
                 },
 
+                get adminFilteredProducts() {
+                    const query = this.adminProductSearch.trim().toLowerCase();
+                    return this.products
+                        .filter(product => {
+                            const status = this.getAdminProductStatus(product);
+                            const matchesTab = this.adminProductTab === 'all'
+                                || (this.adminProductTab === 'active' && status === 'active')
+                                || (this.adminProductTab === 'out-of-stock' && status === 'out-of-stock')
+                                || (this.adminProductTab === 'draft' && status === 'draft');
+                            const matchesQuery = !query
+                                || product.name.toLowerCase().includes(query)
+                                || String(product.id).includes(query);
+                            const matchesCategory = this.adminCategoryFilter === 'All'
+                                || product.category === this.adminCategoryFilter;
+                            return matchesTab && matchesQuery && matchesCategory;
+                        })
+                        .sort((a, b) => {
+                            if (this.adminSortBy === 'stock') return a.stock - b.stock;
+                            if (this.adminSortBy === 'price') return a.retailPrice - b.retailPrice;
+                            return (b.updatedAt || b.id) - (a.updatedAt || a.id);
+                        });
+                },
+
+                get adminPaginatedProducts() {
+                    const start = (this.adminPage - 1) * this.adminPageSize;
+                    return this.adminFilteredProducts.slice(start, start + this.adminPageSize);
+                },
+
+                get adminTotalPages() {
+                    return Math.max(1, Math.ceil(this.adminFilteredProducts.length / this.adminPageSize));
+                },
+
+                get adminProductCounts() {
+                    return {
+                        all: this.products.length,
+                        active: this.products.filter(product => this.getAdminProductStatus(product) === 'active').length,
+                        outOfStock: this.products.filter(product => this.getAdminProductStatus(product) === 'out-of-stock').length,
+                        draft: this.products.filter(product => this.getAdminProductStatus(product) === 'draft').length
+                    };
+                },
+
                 formatRupiah(num) {
                     return 'Rp ' + num.toLocaleString('id-ID');
                 },
 
                 navigate(page) {
+                    if (page === 'admin-products' && (!this.currentUser || this.currentUser.role !== 'admin')) {
+                        this.showToast('Halaman ini hanya dapat dibuka oleh admin.');
+                        return;
+                    }
                     this.activePage = page;
+                    if (page === 'admin-products') this.adminPage = 1;
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                 },
 
@@ -224,9 +279,60 @@ function jakMartApp() {
                     setTimeout(() => { this.toast.show = false; }, 2500);
                 },
 
+                getAdminProductStatus(product) {
+                    if (product.status === 'draft') return 'draft';
+                    return product.stock <= 0 ? 'out-of-stock' : 'active';
+                },
+
+                openAdminProductForm(product = null) {
+                    this.adminForm = product
+                        ? { ...product }
+                        : { id: null, name: '', retailPrice: '', stock: '', image: '', category: 'Sembako & Dapur', wholesale: false, wholesalePrice: 0, moq: 1, description: '', status: 'active' };
+                    this.adminProductEditorOpen = true;
+                    this.$nextTick(() => {
+                        if (this.$refs.adminImageFile) this.$refs.adminImageFile.value = '';
+                    });
+                },
+
                 editProduct(product) {
-                    this.adminForm = { ...product };
-                    this.$refs.adminImageFile.value = '';
+                    this.openAdminProductForm(product);
+                },
+
+                toggleProductStatus(product) {
+                    const wasDraft = product.status === 'draft';
+                    product.status = wasDraft ? 'active' : 'draft';
+                    product.updatedAt = Date.now();
+                    this.showToast(wasDraft ? 'Produk diaktifkan.' : 'Produk dipindahkan ke draft.');
+                },
+
+                toggleProductSelection(productId) {
+                    this.selectedProductIds = this.selectedProductIds.includes(productId)
+                        ? this.selectedProductIds.filter(id => id !== productId)
+                        : [...this.selectedProductIds, productId];
+                },
+
+                toggleVisibleProductSelection() {
+                    const visibleIds = this.adminPaginatedProducts.map(product => product.id);
+                    const allSelected = visibleIds.length > 0 && visibleIds.every(id => this.selectedProductIds.includes(id));
+                    this.selectedProductIds = allSelected
+                        ? this.selectedProductIds.filter(id => !visibleIds.includes(id))
+                        : [...new Set([...this.selectedProductIds, ...visibleIds])];
+                },
+
+                deleteProduct(product) {
+                    if (!window.confirm(`Hapus produk "${product.name}" dari katalog?`)) return;
+                    this.products = this.products.filter(item => item.id !== product.id);
+                    this.selectedProductIds = this.selectedProductIds.filter(id => id !== product.id);
+                    this.showToast('Produk berhasil dihapus.');
+                },
+
+                deleteSelectedProducts() {
+                    if (!this.selectedProductIds.length) return;
+                    if (!window.confirm(`Hapus ${this.selectedProductIds.length} produk terpilih?`)) return;
+                    this.products = this.products.filter(product => !this.selectedProductIds.includes(product.id));
+                    this.selectedProductIds = [];
+                    this.adminPage = Math.min(this.adminPage, this.adminTotalPages);
+                    this.showToast('Produk terpilih berhasil dihapus.');
                 },
 
                 handleImageUpload(event) {
@@ -268,8 +374,14 @@ function jakMartApp() {
                 },
 
                 saveAdminProduct() {
-                    if (!this.adminForm.name || !this.adminForm.retailPrice) {
-                        this.showToast('Mohon isi nama dan harga produk.');
+                    const retailPrice = Number(this.adminForm.retailPrice);
+                    const stock = Number(this.adminForm.stock);
+                    if (!this.adminForm.name.trim() || !Number.isFinite(retailPrice) || retailPrice <= 0) {
+                        this.showToast('Isi nama produk dan harga yang valid.');
+                        return;
+                    }
+                    if (!Number.isFinite(stock) || stock < 0) {
+                        this.showToast('Jumlah stok harus berupa angka nol atau lebih.');
                         return;
                     }
                     if (!this.adminForm.image) {
@@ -279,25 +391,29 @@ function jakMartApp() {
                     if (this.adminForm.id) {
                         let idx = this.products.findIndex(p => p.id === this.adminForm.id);
                         if (idx !== -1) {
-                            this.products[idx] = { ...this.adminForm };
+                            this.products[idx] = { ...this.adminForm, retailPrice, stock, updatedAt: Date.now() };
                         }
                     } else {
                         let newId = this.products.length ? Math.max(...this.products.map(p => p.id)) + 1 : 1;
                         this.products.push({
                             id: newId,
-                            name: this.adminForm.name,
+                            name: this.adminForm.name.trim(),
                             category: this.adminForm.category || 'Sembako & Dapur',
-                            retailPrice: Number(this.adminForm.retailPrice),
+                            retailPrice,
                             wholesale: this.adminForm.wholesale || false,
-                            wholesalePrice: Number(this.adminForm.wholesalePrice) || Number(this.adminForm.retailPrice) * 0.9,
+                            wholesalePrice: Number(this.adminForm.wholesalePrice) || retailPrice * 0.9,
                             moq: Number(this.adminForm.moq) || 5,
-                            stock: Number(this.adminForm.stock) || 50,
+                            stock,
                             image: this.adminForm.image,
-                            description: this.adminForm.description || 'Produk berkualitas tinggi dari JakMart.'
+                            description: this.adminForm.description || 'Produk berkualitas tinggi dari JakMart.',
+                            status: this.adminForm.status || 'active',
+                            updatedAt: Date.now()
                         });
                     }
                     this.adminForm = { id: null, name: '', retailPrice: 0, stock: 0, image: '', category: 'Sembako & Dapur', wholesale: false, wholesalePrice: 0, moq: 1, description: '' };
-                    this.$refs.adminImageFile.value = '';
+                    this.adminProductEditorOpen = false;
+                    this.adminPage = 1;
+                    this.selectedProductIds = [];
                     this.showToast('Data produk berhasil disimpan.');
                 },
 

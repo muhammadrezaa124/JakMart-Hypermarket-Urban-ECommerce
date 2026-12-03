@@ -29,22 +29,16 @@
     </div>
 
     <!-- MAIN HEADER -->
-    <header x-show="currentUser" class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-2xs">
+    <header x-show="currentUser" :class="currentUser && currentUser.role === 'admin' ? 'seller-admin-header' : ''" class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-2xs">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-16 sm:h-20 gap-4">
                 <!-- LOGO -->
-                <a @click="navigate('home')" class="flex items-center gap-2.5 cursor-pointer shrink-0">
-                    <div class="w-10 h-10 rounded-xl bg-jak-blue flex items-center justify-center text-white font-extrabold text-lg shadow-xs">
-                        JM
-                    </div>
-                    <div>
-                        <span class="text-xl sm:text-2xl font-extrabold tracking-tight text-jak-navy block leading-none">JakMart</span>
-                        <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 hidden sm:block">Hypermarket &amp; B2B</span>
-                    </div>
+                <a @click="navigate(currentUser && currentUser.role === 'admin' ? 'admin-products' : 'home')" class="jakmart-logo-link shrink-0">
+                    <img class="jakmart-logo" src="jakmart-logo.png" alt="JakMart Hypermarket">
                 </a>
 
                 <!-- SEARCH BAR -->
-                <div class="hidden md:flex flex-1 max-w-xl">
+                <div x-show="currentUser && currentUser.role === 'customer'" class="hidden md:flex flex-1 max-w-xl">
                     <div class="relative w-full">
                         <input type="text" x-model="filters.search" @input="navigate('catalog')"
                                placeholder="Cari sembako, minyak, elektronik, atau kebutuhan harian..."
@@ -55,12 +49,15 @@
 
                 <!-- ACTIONS -->
                 <div class="flex items-center gap-2 sm:gap-3">
-                    <button @click="navigate('catalog')" class="hidden lg:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 text-jak-navy text-xs font-semibold hover:bg-slate-200 transition">
+                    <button x-show="currentUser && currentUser.role === 'customer'" @click="navigate('catalog')" class="hidden lg:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 text-jak-navy text-xs font-semibold hover:bg-slate-200 transition">
                         Katalog Lengkap
+                    </button>
+                    <button x-show="currentUser && currentUser.role === 'admin'" @click="navigate('home')" class="seller-admin-storefront-button px-3.5 py-2 rounded-xl bg-slate-100 text-jak-navy text-xs font-semibold hover:bg-slate-200 transition">
+                        Lihat Toko
                     </button>
 
                     <!-- Cart Drawer Trigger -->
-                    <button @click="cartDrawerOpen = true" class="relative p-2.5 rounded-xl text-jak-charcoal hover:bg-slate-100 transition">
+                    <button x-show="currentUser && currentUser.role === 'customer'" @click="cartDrawerOpen = true" class="relative p-2.5 rounded-xl text-jak-charcoal hover:bg-slate-100 transition">
                         <span class="text-lg">🛒</span>
                         <span x-show="cart.length > 0" x-text="cartTotalQty" class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-jak-accent text-jak-navy text-[10px] font-extrabold flex items-center justify-center shadow-xs"></span>
                     </button>
@@ -71,8 +68,8 @@
                         </button>
                     </template>
                     <template x-if="currentUser && currentUser.role === 'admin'">
-                        <button @click="adminModal = true" class="px-4 py-2 rounded-xl bg-amber-100 text-amber-800 text-xs font-semibold hover:bg-amber-200 transition">
-                            Panel Admin
+                        <button @click="navigate('admin-products')" class="px-4 py-2 rounded-xl bg-amber-100 text-amber-800 text-xs font-semibold hover:bg-amber-200 transition">
+                            Seller Center
                         </button>
                     </template>
                     <template x-if="currentUser">
@@ -88,7 +85,7 @@
             </div>
 
             <!-- Mobile Search -->
-            <div class="pb-3 md:hidden">
+            <div x-show="currentUser && currentUser.role === 'customer'" class="pb-3 md:hidden">
                 <input type="text" x-model="filters.search" @input="navigate('catalog')"
                        placeholder="Cari produk JakMart..."
                        class="w-full pl-4 pr-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:border-jak-blue">
@@ -100,12 +97,8 @@
     <section x-show="!currentUser" x-cloak class="login-shell min-h-screen px-4 py-10 sm:px-6">
         <div class="login-card mx-auto grid w-full max-w-5xl overflow-hidden rounded-3xl bg-white shadow-2xl md:grid-cols-2">
             <div class="login-intro flex flex-col justify-between p-8 text-white sm:p-12">
-                <a class="flex items-center gap-3" href="#">
-                    <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/15 text-lg font-extrabold">JM</span>
-                    <span>
-                        <span class="block text-xl font-extrabold">JakMart</span>
-                        <span class="text-xs text-white/70">Belanja mudah bersama Muhammad Reza</span>
-                    </span>
+                <a class="jakmart-logo-link" href="#">
+                    <img class="jakmart-logo" src="jakmart-logo.png" alt="JakMart Hypermarket">
                 </a>
                 <div class="my-12 space-y-4">
                     <p class="text-xs font-bold uppercase tracking-[0.2em] text-lime-200">Selamat datang</p>
@@ -145,6 +138,133 @@
 
     <!-- MAIN APP CONTAINER -->
     <main x-show="currentUser">
+        <!-- ================= PAGE: ADMIN PRODUCT CENTER ================= -->
+        <section x-show="activePage === 'admin-products' && currentUser && currentUser.role === 'admin'" x-cloak class="seller-admin min-h-screen">
+            <div class="seller-admin-layout">
+                <aside class="seller-admin-sidebar">
+                    <a @click="navigate('admin-products')" class="seller-admin-brand">
+                        <span class="seller-admin-mark">SC</span>
+                        <span><strong>Seller Center</strong><small>JAKMART</small></span>
+                    </a>
+                    <p class="seller-admin-nav-title">TOKO SAYA</p>
+                    <button class="seller-admin-nav-item" @click="navigate('home')"><span>⌂</span> Ringkasan toko</button>
+                    <button class="seller-admin-nav-item is-current"><span>▣</span> Produk <span class="seller-admin-nav-count" x-text="products.length"></span></button>
+                    <button class="seller-admin-nav-item" @click="showToast('Pengelolaan pesanan belum tersedia di demo ini.')"><span>▤</span> Pesanan</button>
+                    <button class="seller-admin-nav-item" @click="showToast('Pengelolaan promosi belum tersedia di demo ini.')"><span>◇</span> Promosi</button>
+                    <div class="seller-admin-help">
+                        <span class="seller-admin-help-icon">i</span>
+                        <strong>Kelola produk toko</strong>
+                        <p>Atur katalog, harga, dan stok produk toko dari satu tempat.</p>
+                    </div>
+                </aside>
+
+                <div class="seller-admin-main">
+                    <div class="seller-admin-heading">
+                        <div>
+                            <p class="seller-admin-breadcrumb">Toko Saya <span>/</span> Produk</p>
+                            <h1>Daftar Produk</h1>
+                            <p>Kelola produk, harga, dan ketersediaan stok di toko Anda.</p>
+                        </div>
+                        <button @click="openAdminProductForm()" class="seller-admin-primary"><span>＋</span> Tambah Produk</button>
+                    </div>
+
+                    <div class="seller-admin-metrics">
+                        <article><span>Total produk</span><strong x-text="adminProductCounts.all"></strong><small>Semua produk di katalog</small></article>
+                        <article><span>Aktif</span><strong x-text="adminProductCounts.active"></strong><small>Ditampilkan di toko</small></article>
+                        <article><span>Stok habis</span><strong x-text="adminProductCounts.outOfStock"></strong><small>Perlu restok</small></article>
+                        <article><span>Draft</span><strong x-text="adminProductCounts.draft"></strong><small>Belum ditampilkan</small></article>
+                    </div>
+
+                    <div class="seller-admin-card">
+                        <div class="seller-admin-tabs" role="tablist" aria-label="Status produk">
+                            <button @click="adminProductTab = 'all'; adminPage = 1; selectedProductIds = []" :class="adminProductTab === 'all' ? 'is-active' : ''">Semua <span x-text="adminProductCounts.all"></span></button>
+                            <button @click="adminProductTab = 'active'; adminPage = 1; selectedProductIds = []" :class="adminProductTab === 'active' ? 'is-active' : ''">Aktif <span x-text="adminProductCounts.active"></span></button>
+                            <button @click="adminProductTab = 'out-of-stock'; adminPage = 1; selectedProductIds = []" :class="adminProductTab === 'out-of-stock' ? 'is-active' : ''">Stok habis <span x-text="adminProductCounts.outOfStock"></span></button>
+                            <button @click="adminProductTab = 'draft'; adminPage = 1; selectedProductIds = []" :class="adminProductTab === 'draft' ? 'is-active' : ''">Draft <span x-text="adminProductCounts.draft"></span></button>
+                        </div>
+
+                        <div class="seller-admin-toolbar">
+                            <label class="seller-admin-search">
+                                <span>⌕</span>
+                                <input type="search" x-model="adminProductSearch" @input="adminPage = 1" placeholder="Cari nama atau ID produk">
+                            </label>
+                            <select aria-label="Filter kategori" x-model="adminCategoryFilter" @change="adminPage = 1">
+                                <option value="All">Semua kategori</option>
+                                <template x-for="category in categories" :key="category.name"><option :value="category.name" x-text="category.name"></option></template>
+                            </select>
+                            <select aria-label="Urutkan produk" x-model="adminSortBy" @change="adminPage = 1">
+                                <option value="modified">Terakhir diubah</option>
+                                <option value="stock">Stok terendah</option>
+                                <option value="price">Harga terendah</option>
+                            </select>
+                        </div>
+
+                        <div x-show="selectedProductIds.length" class="seller-admin-selection">
+                            <span><strong x-text="selectedProductIds.length"></strong> produk dipilih</span>
+                            <button @click="deleteSelectedProducts()">Hapus pilihan</button>
+                            <button @click="selectedProductIds = []">Batalkan pilihan</button>
+                        </div>
+
+                        <div class="seller-admin-table-wrap">
+                            <table class="seller-admin-table">
+                                <thead>
+                                    <tr>
+                                        <th class="seller-admin-check"><input aria-label="Pilih semua produk di halaman ini" type="checkbox" @change="toggleVisibleProductSelection()" :checked="adminPaginatedProducts.length > 0 && adminPaginatedProducts.every(product => selectedProductIds.includes(product.id))"></th>
+                                        <th>PRODUK</th>
+                                        <th>KATEGORI</th>
+                                        <th>HARGA</th>
+                                        <th>STOK</th>
+                                        <th>STATUS</th>
+                                        <th class="seller-admin-actions-heading">AKSI</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template x-for="product in adminPaginatedProducts" :key="product.id">
+                                        <tr>
+                                            <td class="seller-admin-check"><input :aria-label="'Pilih ' + product.name" type="checkbox" :checked="selectedProductIds.includes(product.id)" @change="toggleProductSelection(product.id)"></td>
+                                            <td>
+                                                <div class="seller-admin-product">
+                                                    <img :src="product.image" :alt="product.name">
+                                                    <div><strong x-text="product.name"></strong><small x-text="'ID: ' + String(product.id).padStart(6, '0')"></small></div>
+                                                </div>
+                                            </td>
+                                            <td><span class="seller-admin-category" x-text="product.category"></span></td>
+                                            <td><strong class="seller-admin-price" x-text="formatRupiah(product.retailPrice)"></strong><small x-show="product.wholesale" class="seller-admin-wholesale" x-text="'Grosir ' + formatRupiah(product.wholesalePrice)"></small></td>
+                                            <td><span :class="product.stock <= 5 ? 'seller-admin-stock is-low' : 'seller-admin-stock'" x-text="product.stock + ' unit'"></span></td>
+                                            <td><span class="seller-admin-status" :class="'status-' + getAdminProductStatus(product)" x-text="getAdminProductStatus(product) === 'active' ? 'Aktif' : (getAdminProductStatus(product) === 'draft' ? 'Draft' : 'Stok habis')"></span></td>
+                                            <td>
+                                                <div class="seller-admin-row-actions">
+                                                    <button @click="editProduct(product)">Edit</button>
+                                                    <button class="seller-admin-more" :aria-label="'Opsi produk ' + product.name" @click="toggleProductStatus(product)" x-text="getAdminProductStatus(product) === 'draft' ? 'Aktifkan' : 'Jadikan draft'"></button>
+                                                    <button class="seller-admin-delete" :aria-label="'Hapus ' + product.name" @click="deleteProduct(product)">Hapus</button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                            <div x-show="adminFilteredProducts.length === 0" class="seller-admin-empty">
+                                <span>⌕</span>
+                                <strong>Produk tidak ditemukan</strong>
+                                <p>Coba ubah kata kunci atau filter, atau tambahkan produk baru.</p>
+                                <button @click="adminProductSearch = ''; adminCategoryFilter = 'All'; adminProductTab = 'all'; adminPage = 1">Reset filter</button>
+                            </div>
+                        </div>
+
+                        <div class="seller-admin-pagination">
+                            <span>Menampilkan <strong x-text="adminFilteredProducts.length ? ((adminPage - 1) * adminPageSize + 1) : 0"></strong>–<strong x-text="Math.min(adminPage * adminPageSize, adminFilteredProducts.length)"></strong> dari <strong x-text="adminFilteredProducts.length"></strong> produk</span>
+                            <div>
+                                <button @click="adminPage = Math.max(1, adminPage - 1)" :disabled="adminPage <= 1" aria-label="Halaman sebelumnya">‹</button>
+                                <span x-text="adminPage + ' / ' + adminTotalPages"></span>
+                                <button @click="adminPage = Math.min(adminTotalPages, adminPage + 1)" :disabled="adminPage >= adminTotalPages" aria-label="Halaman berikutnya">›</button>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="seller-admin-footnote">Perubahan produk pada demo ini hanya tersimpan selama halaman tetap terbuka.</p>
+                </div>
+            </div>
+        </section>
+
         <!-- ================= PAGE: HOME ================= -->
         <div x-show="activePage === 'home'" x-cloak class="space-y-12">
             <!-- Hero Banner -->
@@ -198,7 +318,7 @@
                     <button @click="navigate('catalog')" class="text-xs font-bold text-jak-blue hover:underline">Lihat Semua →</button>
                 </div>
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
-                    <template x-for="product in products.slice(0, 8)" :key="product.id">
+                    <template x-for="product in storeProducts.slice(0, 8)" :key="product.id">
                         <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden hover:shadow-md transition flex flex-col justify-between">
                             <div>
                                 <div class="aspect-square bg-slate-100 relative overflow-hidden cursor-pointer" @click="openProductDetail(product)">
@@ -529,59 +649,74 @@
         </div>
     </div>
 
-    <!-- ADMIN PANEL (Manajemen Stok & Gambar) -->
-    <div x-show="adminModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
-        <div class="bg-white rounded-2xl p-6 w-full max-w-3xl space-y-4 shadow-2xl border border-slate-100 max-h-[90vh] flex flex-col">
-            <div class="flex items-center justify-between pb-3 border-b border-slate-200">
-                <h3 class="text-base font-bold text-jak-navy">Admin Control Panel — Manajemen Stok &amp; Gambar</h3>
-                <button @click="adminModal = false" class="text-slate-400 hover:text-slate-600 font-bold">✕</button>
-            </div>
-
-            <div class="flex-1 overflow-y-auto space-y-4">
-                <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
-                    <h4 class="text-xs font-bold text-jak-navy uppercase tracking-wider">Tambah / Update Produk</h4>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                        <input type="text" x-model="adminForm.name" placeholder="Nama Produk" class="p-2.5 rounded-xl border border-slate-200 bg-white">
-                        <input type="number" x-model="adminForm.retailPrice" placeholder="Harga Retail (Rp)" class="p-2.5 rounded-xl border border-slate-200 bg-white">
-                        <input type="number" x-model="adminForm.stock" placeholder="Jumlah Stok" class="p-2.5 rounded-xl border border-slate-200 bg-white">
-                        <label class="flex flex-col gap-1.5 rounded-xl border border-dashed border-slate-300 bg-white p-3 text-xs font-semibold text-slate-600">
-                            Upload gambar produk
-                            <input id="admin-image-file" x-ref="adminImageFile" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" @change="handleImageUpload($event)" class="w-full text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-2 file:font-semibold file:text-emerald-800">
-                            <span class="text-[10px] font-normal text-slate-400">JPG, PNG, atau WEBP · maksimal 5 MB</span>
-                        </label>
-                    </div>
-                    <div x-show="adminForm.image" class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3">
-                        <img :src="adminForm.image" :alt="adminForm.name || 'Preview gambar produk'" class="h-16 w-16 rounded-lg bg-slate-100 object-cover">
-                        <div class="min-w-0 flex-1">
-                            <p class="text-xs font-bold text-jak-navy" x-text="adminForm.name || 'Preview gambar produk'"></p>
-                            <p class="text-[10px] text-slate-500">Gambar ini akan dipakai untuk produk tersebut.</p>
-                        </div>
-                        <button type="button" @click="clearAdminImage()" class="rounded-lg px-2 py-1 text-[10px] font-bold text-red-600 hover:bg-red-50">Hapus gambar</button>
-                    </div>
-                    <div class="flex justify-end gap-2 pt-2">
-                        <button @click="saveAdminProduct()" class="px-4 py-2 rounded-xl bg-jak-blue text-white font-bold text-xs">Simpan Produk</button>
-                    </div>
+    <!-- ADMIN PRODUCT EDITOR -->
+    <div x-show="adminProductEditorOpen" x-cloak @click.self="adminProductEditorOpen = false" class="seller-admin-modal fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4">
+        <form @submit.prevent="saveAdminProduct()" class="seller-admin-editor">
+            <div class="seller-admin-editor-heading">
+                <div>
+                    <span>KELOLA KATALOG</span>
+                    <h2 x-text="adminForm.id ? 'Edit produk' : 'Tambah produk baru'"></h2>
                 </div>
-
-                <div class="space-y-2">
-                    <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Daftar Produk Aktif</h4>
-                    <div class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden bg-white">
-                        <template x-for="product in products" :key="product.id">
-                            <div class="flex items-center justify-between p-3 text-xs">
-                                <div class="flex items-center gap-3">
-                                    <img :src="product.image" :alt="product.name" class="w-10 h-10 rounded-lg object-cover bg-slate-100">
-                                    <div>
-                                        <p class="font-bold text-jak-navy" x-text="product.name"></p>
-                                        <p class="text-[10px] text-slate-500" x-text="formatRupiah(product.retailPrice) + ' • Stok: ' + product.stock"></p>
-                                    </div>
-                                </div>
-                                <button @click="editProduct(product)" class="px-3 py-1.5 rounded-lg bg-slate-100 font-bold text-slate-700 hover:bg-slate-200">Edit</button>
-                            </div>
-                        </template>
-                    </div>
-                </div>
+                <button type="button" @click="adminProductEditorOpen = false" aria-label="Tutup form">✕</button>
             </div>
-        </div>
+            <div class="seller-admin-editor-body">
+                <label class="seller-admin-field seller-admin-field-full">
+                    Nama produk <span>*</span>
+                    <input type="text" x-model="adminForm.name" required maxlength="120" placeholder="Contoh: Beras Premium 5 kg">
+                </label>
+                <label class="seller-admin-field">
+                    Kategori <span>*</span>
+                    <select x-model="adminForm.category" required>
+                        <template x-for="category in categories" :key="category.name"><option :value="category.name" x-text="category.name"></option></template>
+                    </select>
+                </label>
+                <label class="seller-admin-field">
+                    Status produk
+                    <select x-model="adminForm.status">
+                        <option value="active">Aktif</option>
+                        <option value="draft">Draft</option>
+                    </select>
+                </label>
+                <label class="seller-admin-field">
+                    Harga eceran (Rp) <span>*</span>
+                    <input type="number" x-model="adminForm.retailPrice" min="1" step="1" required placeholder="0">
+                </label>
+                <label class="seller-admin-field">
+                    Stok tersedia <span>*</span>
+                    <input type="number" x-model="adminForm.stock" min="0" step="1" required placeholder="0">
+                </label>
+                <label class="seller-admin-field">
+                    Harga grosir (Rp)
+                    <input type="number" x-model="adminForm.wholesalePrice" min="0" step="1" placeholder="Opsional">
+                </label>
+                <label class="seller-admin-field">
+                    Minimum pembelian grosir
+                    <input type="number" x-model="adminForm.moq" min="1" step="1" placeholder="1">
+                </label>
+                <label class="seller-admin-field seller-admin-field-full seller-admin-upload">
+                    Foto produk <span>*</span>
+                    <input id="admin-image-file" x-ref="adminImageFile" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" @change="handleImageUpload($event)">
+                    <small>JPG, PNG, WEBP · maksimal 5 MB</small>
+                </label>
+                <div x-show="adminForm.image" class="seller-admin-image-preview seller-admin-field-full">
+                    <img :src="adminForm.image" :alt="adminForm.name || 'Pratinjau foto produk'">
+                    <div><strong x-text="adminForm.name || 'Pratinjau foto produk'"></strong><small>Foto ini digunakan di katalog toko.</small></div>
+                    <button type="button" @click="clearAdminImage()">Hapus foto</button>
+                </div>
+                <label class="seller-admin-field seller-admin-field-full">
+                    Deskripsi produk
+                    <textarea x-model="adminForm.description" rows="3" maxlength="500" placeholder="Tulis informasi produk yang membantu pelanggan"></textarea>
+                </label>
+                <label class="seller-admin-wholesale-check seller-admin-field-full">
+                    <input type="checkbox" x-model="adminForm.wholesale">
+                    <span><strong>Aktifkan harga grosir</strong><small>Tampilkan harga grosir pada detail produk.</small></span>
+                </label>
+            </div>
+            <div class="seller-admin-editor-footer">
+                <button type="button" class="seller-admin-cancel" @click="adminProductEditorOpen = false">Batal</button>
+                <button type="submit" class="seller-admin-primary">Simpan produk</button>
+            </div>
+        </form>
     </div>
 
 </body>
